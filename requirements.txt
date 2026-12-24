@@ -1,0 +1,5 @@
+# On top of google-gnm[all] (setup.ps1 installs that first). Versions this was built with.
+numba==0.68.1
+scipy==1.18.1
+pillow==13.0.0
+opencv-python==5.1.0.95

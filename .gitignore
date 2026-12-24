@@ -1,0 +1,16 @@
+tools/
+work/
+tex/
+renders/
+*.blend
+*.blend1
+__pycache__/
+*.pyc
+refs/*
+!refs/README.md
+.claude/settings.local.json
+docs/images/
+*.png
+*.jpg
+*.jpeg
+*.webp
