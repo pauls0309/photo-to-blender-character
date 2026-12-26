@@ -29,4 +29,4 @@ for k in which:
     if k=='quarter': shot(k,35,(0,0,Z),.98,980,1774)
     if k=='face': shot(k,0,(0,-.098,1.487),.30,1200,1200,2.6)
     if k=='face34': shot(k,35,(0,-.04,1.487),.34,1200,1200,2.6)
-    if k=='pose': pose(); shot(k,32,(0,0,.86),1.10,1100,1774)
+    if k=='pose': __import__('drape').run(rig,pose); shot(k,32,(0,0,.86),1.10,1100,1774)

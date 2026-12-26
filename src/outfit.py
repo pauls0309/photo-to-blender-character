@@ -97,7 +97,7 @@ def under(nm,O,drop,seed):                       # the frill keeps the black tie
 W1=under('Skirt frill 1, white',B1,.030,21); W2=under('Skirt frill 2, white',B2,.030,31)
 for nm,w_ in(('1',W1),('2',W2)): e=w_[-1]-[0,0,.0004]; tube('Skirt frill edge '+nm,e,.0009,whitec(),5,True)
 # ---- shorts under the skirt, cut from the body
-q=np.array([p.vertices[:] for p in b.data.polygons if len(p.vertices)==4]); q=q[ok[q].all(1)]; zc=V[q][:,:,2]; q=q[(zc.min(1)>.775)&(zc.max(1)<1.04)&(armw[q].max(1)<.1)]; nm=np.array([v.normal for v in b.data.vertices]); ids,inv=np.unique(q,return_inverse=True); sh=mesh('Shorts',V[ids]*[1,1,1]+nm[ids]*.0035,inv.reshape(-1,4),skirtm(),V[ids][:,[0,2]]*12 ); sh.modifiers.new('Subdivision','SUBSURF').render_levels=1
+q=np.array([p.vertices[:] for p in b.data.polygons if len(p.vertices)==4]); q=q[ok[q].all(1)]; zc=V[q][:,:,2]; q=q[(zc.min(1)>.775)&(zc.max(1)<1.04)&(armw[q].max(1)<.1)]; nm=np.array([v.normal for v in b.data.vertices]); ids,inv=np.unique(q,return_inverse=True); V=V.copy(); low_=ids[V[ids][:,2]<.806]; V[low_,2]=.800; sh=mesh('Shorts',V[ids]*[1,1,1]+nm[ids]*.0035,inv.reshape(-1,4),skirtm(),V[ids][:,[0,2]]*12 ); sh.modifiers.new('Subdivision','SUBSURF').render_levels=1
 sp=np.array([x.co for x in sh.data.vertices]); 
 for x,p in zip(sh.data.vertices,sp):
     k=1-.22*ss(.93,1.03,p[2]); x.co=(p[0]*k,-.062+(p[1]+.062)*(1-.1*ss(.93,1.03,p[2])),p[2])

@@ -95,7 +95,7 @@ skirtm=lambda:mat('Black skirt cloth',(.040,.0360,.0372),.86,.2,'weave',.6,.0005
 satin=lambda:mat('Black satin',(.0245,.0235,.0255),.47,.42,'satin',.10,.0004,(4,4),0)
 whitec=lambda:mat('White cotton',WHITE,.8,.3,'weave',.3,.0003,1.,.1,vary=.06)
 wlace=lambda:mat('White lace',(.84,.79,.79),.75,.3,bump=.8,dist=.0010,alpha='lace')
-wlace2=lambda:mat('White lace, small',(.84,.79,.79),.75,.3,bump=.35,dist=.0005,alpha='lace_small')
+wlace2=lambda:mat('White lace, small',(.84,.79,.79),.75,.3,bump=.9,dist=.0009,vary=.10,alpha='lace_small')
 hlace=lambda:mat('White lace, headdress',(.99,.95,.95),.8,.2,bump=.55,dist=.0010,alpha='lace_head',sss=.4)
 cordw=lambda:mat('White lace cord',(.97,.92,.91),.75,.3)
 trim=lambda:mat('White lace, trim',(.90,.85,.84),.75,.3,bump=.9,dist=.0012,alpha='lace_trim')

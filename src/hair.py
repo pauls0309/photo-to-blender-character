@@ -5,7 +5,7 @@ rng=np.random.default_rng(11); rig=bpy.data.objects['Bone rig']; d=np.load(P+'/w
 face=bpy.data.objects['Face']; me=face.data; me.calc_loop_triangles(); FV=np.array([v.co for v in me.vertices]); FB=BVHTree.FromPolygons([tuple(p) for p in FV],[tuple(p.vertices) for p in me.polygons])
 # ---- outline by height: pixel row, half width px, front px, back px (side panel). Spikes stand outside it
 H=np.array([(16,0,585,600),(19,22,556,628),(27,44,528,640),(39,66,500,650),(51,75,484,662),(63,88,465,676),(75,97,451,684),(87,105,441,692),(99,113,433,698),(111,119,427,705),(123,123,423,711),(135,126,421,715),(147,128,420,717),(165,130,421,720),(183,131,424,722),(205,130,429,722),(230,128,438,718),(255,124,452,712),(280,118,474,706),(305,111,498,702),(330,106,515,700),(355,103,520,699),(380,101,515,699),(405,99,502,700),(435,97,492,701),(470,92,488,700),(510,84,488,697)],float)
-zt=zf(H[:,0]); W=H[:,1]*.000718; Fr=xs(H[:,2]); Bk=xs(H[:,3])+.012; o=np.argsort(zt); zt,W,Fr,Bk=zt[o],W[o],Fr[o],Bk[o]
+zt=zf(H[:,0]); W=H[:,1]*.000718*np.interp(H[:,0],[60,150,330],[1.,.94,.92]); Fr=xs(H[:,2]); Bk=xs(H[:,3])+.012; o=np.argsort(zt); zt,W,Fr,Bk=zt[o],W[o],Fr[o],Bk[o]
 NA,NS=144,260; phi=np.arange(NA)/NA*2*np.pi; top,bot=zt[-1],zt[0]; zz=top-(top-bot)*np.linspace(0,1,1200)**2.2; w_,f_,b_=[np.interp(zz,zt,a) for a in(W,Fr,Bk)]; from numpy import convolve
 MER=np.zeros((NA,NS,3)); LEN=np.zeros(NA)                              # meridians: from the whorl down, by arc length; phi 0 = face, 90 degrees = her left
 for i,p in enumerate(phi):
@@ -37,7 +37,7 @@ for _,el,m,l0,l1,lam in ring_:
         if r[2]<hl: 
             if a<70 or el<10: 
                 if r[2]<hl-.02: continue
-        ly=rng.uniform(l0,l1); z=end_band(a,ly)+rng.normal(0,.013); lock(p,e,z,lam*rng.uniform(.93,1.03),rng.uniform(.0105,.0175)*(1.1 if a>100 else 1),int(rng.integers(84,122)),flick=np.clip(rng.normal(.019,.009),0,.034)*(0 if a<30 else 1)*(1.5-ly*.5),drift=np.clip(rng.normal(0,.15),-.28,.28)+(0 if a>150 else .05*np.sign(p)*(a>35)))
+        ly=rng.uniform(l0,l1); z=end_band(a,ly)+rng.normal(0,.013); lock(p,e,z,lam*rng.uniform(.93,1.03),rng.uniform(.0105,.0175)*(1.1 if a>100 else 1),int(rng.integers(84,122)),flick=np.clip(rng.normal(.013,.007),0,.026)*(0 if a<30 else 1)*(1.5-ly*.5),drift=np.clip(rng.normal(0,.15),-.28,.28)+(0 if a>150 else .05*np.sign(p)*(a>35)))
 for a0,z in((-27,.014),(-22,.020),(-17,.013),(-12,.022),(-7,.009),(-4,.005),(-1,-.004),(1,-.012),(4,-.002),(8,.014),(13,.010),(18,.022),(23,.015),(27,.006),(-32,-.002),(31,-.004)):   # the fringe, lock by lock: a point falls between the eyes
     for k in range(3): lock(deg(a0*1.12+rng.uniform(-2,2)),deg(rng.uniform(50,66)),EYE[2]+z-.007+k*.007+rng.normal(0,.0025),.985-.035*k,rng.uniform(.0150,.0205)*(1-.12*k),118,drift=deg(-a0*.30+rng.uniform(2,11)*(1 if a0<2 else -1)),thick=.30,v=1.22-.22*k,tip=.55)
 for sg in(1,-1):

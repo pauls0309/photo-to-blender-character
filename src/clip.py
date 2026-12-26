@@ -13,4 +13,4 @@ def count(tag):
         if o: T[n]=BVHTree.FromObject(o,dg)
     for a,b in PAIRS:
         if a in T and b in T: k=T[a].overlap(T[b]); print('CLIP',tag,a,'x',b,len({i for i,_ in k}))
-count('rest'); ns['pose'](); count('pose')
+count('rest'); __import__('drape').run(rig,ns['pose']); count('pose')
