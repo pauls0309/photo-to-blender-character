@@ -5,7 +5,8 @@ p=unreal.InterchangeGenericAssetsPipeline(); p.material_pipeline.set_editor_prop
 o=unreal.InterchangePipelineStackOverride(); o.add_pipeline(p)
 t=unreal.AssetImportTask(); t.set_editor_properties(dict(filename=r'@ROOT@/work/game/SK_Mars.fbx',destination_path=D,destination_name='SK_Mars',automated=True,replace_existing=True,save=True,options=o)); unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
 await asyncio.sleep(1)
-m=EAL.load_asset(D+'/SK_Mars'); ms=m.get_editor_property('materials'); miss=[]
+m=EAL.load_asset(D+'/SK_Mars'); k_=unreal.SkeletonModifier(); k_.set_skeletal_mesh(m); rs=k_.get_bone_transform('root',False).scale3d.x; assert abs(rs-1)<.01,'root bone scale is %s, animations will break'%rs
+ms=m.get_editor_property('materials'); miss=[]
 new=[]
 for s in ms:
     n=str(s.get_editor_property('material_slot_name')); q=D+'/Materials/'+n

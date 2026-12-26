@@ -38,7 +38,7 @@ lo=min(co[i].z for i,v in enumerate(b.data.vertices) if any(b.vertex_groups[g.gr
 for v,q in zip(b.data.vertices,co): v.co=q+up
 # ---- the legs take the outline of the turnaround: row in bone2.png, inner and outer edge from the middle line (front panel), front and back edge (side panel)
 LEG=np.array([(470,5,72,607,688),(486,6.5,70,608.5,686.5),(502,7.5,67,610.5,684.5),(518,9.5,63.5,614,681),(534,10.3,60,617.5,678),(550,11.3,57.8,622,676),(566,12.3,57,625,676.5),(582,15,57,629.5,678.5),(598,18,58.5,635,682.5),(615,18.5,60,638,687),(640,18.5,61.5,640.5,690.5),(665,19,61.5,643,690.5),(690,21,60,646.5,689),(710,23.5,57,648.5,686.5),(730,25.5,54,650.5,683.5),(760,27.5,51.5,654,683)],float)
-hz=(854-LEG[:,0])*.002; hz,LEG=hz[::-1],LEG[::-1]; cxt,wxt=(LEG[:,1]+LEG[:,2])*.001,(LEG[:,2]-LEG[:,1])*.001+.0040; cyt,wyt=((LEG[:,3]+LEG[:,4])/2-673)*.002,(LEG[:,4]-LEG[:,3])*.001+.0030
+hz=(854-LEG[:,0])*.002; hz,LEG=hz[::-1],LEG[::-1]; cxt,wxt=(LEG[:,1]+LEG[:,2])*.001,(LEG[:,2]-LEG[:,1])*.001+.0030; cyt,wyt=((LEG[:,3]+LEG[:,4])/2-673)*.002,(LEG[:,4]-LEG[:,3])*.001+.0020
 C=np.array([v.co for v in b.data.vertices]); gn=[g.name for g in b.vertex_groups]; isb=np.array([any(gn[g.group]=='body' for g in v.groups) for v in b.data.vertices]); arm=np.array([sum(g.weight for g in v.groups if any(k in gn[g.group] for k in('arm','wrist','finger','metacarpal')))>.05 for v in b.data.vertices]); zs=np.linspace(.12,.80,60); own=[]
 ed_=np.array([e.vertices[:] for e in b.data.edges]); okv=isb&~arm; ed_=ed_[okv[ed_].all(1)]
 for z in zs: A_,B_=C[ed_[:,0]],C[ed_[:,1]]; m_=(A_[:,2]-z)*(B_[:,2]-z)<0; A_,B_=A_[m_],B_[m_]; q=A_+((z-A_[:,2])/(B_[:,2]-A_[:,2]))[:,None]*(B_-A_); q=q[q[:,0]>.002]; own.append((q[:,0].min(),q[:,0].max(),q[:,1].min(),q[:,1].max()))

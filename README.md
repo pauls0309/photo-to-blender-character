@@ -31,7 +31,7 @@ Run these in Git Bash, in this folder.
 | `bash shots.sh r1` | seven fixed views beside the reference, and an outline overlay with a match score |
 | `bash run.sh work/full.blend clip` | counts garment faces that cross, standing and posed |
 | `bash run.sh work/full.blend topo` | face types, stray points and bones a point |
-| `bash run.sh work/full.blend game` | the Unreal version; then run `unreal/1_` to `3_` with `python -X utf8 unreal/ue_py.py <file>` while the editor is open |
+| `bash run.sh work/full.blend game` | the Unreal version; then run `unreal/1_` to `4_` with `python -X utf8 unreal/ue_py.py <file>` while the editor is open |
 | `bash final.sh` | final pictures, a packed `character.blend` and a rig test |
 
 ## Licences

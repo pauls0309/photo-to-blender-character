@@ -15,7 +15,8 @@ G=np.array(G);
 for _ in range(5): G[1:-1,:,:2]=.25*G[:-2,:,:2]+.5*G[1:-1,:,:2]+.25*G[2:,:,:2]; G[:,:,:2]=.25*np.roll(G,1,1)[:,:,:2]+.5*G[:,:,:2]+.25*np.roll(G,-1,1)[:,:,:2]
 d=np.minimum(np.abs(np.arange(NTH)),NTH-np.arange(NTH))/NTH; dip=.012*np.exp(-(d/.03)**2)                      # hem comes to a point in front
 G[:,:,2]-=dip*np.linspace(1,0,len(G))[:,None]**3
-wr=(noise1(NTH,26,3)[None]*np.exp(-((zr-Z(300))/.035)**2)[:,None]+noise1(NTH,18,9)[None]*np.exp(-((zr-Z(335))/.03)**2)[:,None])*.0036; cen=G[:,:,:2].mean(1,keepdims=True); nr=unit(G[:,:,:2]-cen); G[:,:,:2]+=nr*(wr*ss(.02,.05,d))[...,None]
+wr=(noise1(NTH,26,3)[None]*np.exp(-((zr-Z(300))/.035)**2)[:,None]+noise1(NTH,18,9)[None]*np.exp(-((zr-Z(335))/.03)**2)[:,None])*.0036; cen=G[:,:,:2].mean(1,keepdims=True); nr=unit(G[:,:,:2]-cen); cr1,cr2,cr3=noise1(NTH,9,31),noise1(NTH,7,32),noise1(NTH,11,33); wr=wr*.45+.0050*np.exp(-((zr-Z(304))/.046)**2)[:,None]*np.sin(2*np.pi*zr[:,None]/.029+1.9*cr1[None]+2.2*cr2[None]*(zr[:,None]-Z(304))/.05)*np.clip(.55+.6*cr3,0,1.4)[None]          # cloth pulled in at the waist creases across, not down
+G[:,:,:2]+=nr*(wr*ss(.02,.05,d))[...,None]
 ztop=1.374+.012*np.sin(th); G2=np.empty_like(G)                                   # neckline: lower in front
 for j in range(NTH):
     zj=G[:,j,2]; zn=zj[0]+(ztop[j]-zj[0])*np.linspace(0,1,len(G)); G2[:,j]=np.stack([np.interp(zn,zj,G[:,j,i]) for i in range(3)],1)
@@ -61,10 +62,10 @@ def frill(nm,pts,h,waves,seed,amp=.0042,lift=.004,m_sc=7,m=lambda:blace()):
     for x,z in q: a,n=onfront(x,z,lift); C.append(a); N.append(n)
     C,N=np.array(C),np.array(N); 
     for _ in range(6): N[1:-1]=(N[:-2]+2*N[1:-1]+N[2:])/4
-    N=unit(N); t=unit(np.gradient(C,axis=0)); D=np.cross(t,N); D=D*np.sign((D@np.array([0,0,-1.])).sum()); D=unit(D+np.array([0,0,-.55])); return ruffle(nm,C,N,D,h,m(),waves,amp,.30,False,12,.062,seed,full=1.5,fold=.6,scal=(m_sc,.42))
+    N=unit(N); t=unit(np.gradient(C,axis=0)); D=np.cross(t,N); D=D*np.sign((D@np.array([0,0,-1.])).sum()); D=unit(D+np.array([0,0,-.55])); return ruffle(nm,C,N,D,h,m(),waves,amp,.20,False,12,.062,seed,full=1.5,fold=.6,scal=(m_sc,.42))
 for sg,s in((1,'L'),(-1,'R')):
     for i,(x0,z0,x1,z1,h) in enumerate(((.070,1.335,.058,1.232,.024),(.054,1.345,.044,1.218,.023),(.038,1.350,.030,1.204,.021),(.023,1.352,.016,1.192,.018))):
-        frill('Jabot frill %s%d'%(s,i+1),[(sg*x0,z0),(sg*(x0+.003),z0*.6+z1*.4),(sg*x1,z1+.022),(sg*(x1*.55+.004),z1),(sg*.0105,z1-.010)],h*1.18,7-(i>1),10*i+(sg>0),.0042,.0025+.0022*i)
+        frill('Jabot frill %s%d'%(s,i+1),[(sg*x0,z0),(sg*(x0+.003),z0*.6+z1*.4),(sg*x1,z1+.022),(sg*(x1*.55+.004),z1),(sg*.0105,z1-.010)],h*1.12,8-(i>1),10*i+(sg>0),.0042,.0018+.0014*i)
     if 0: frill('Placket frill '+s,[(sg*.0105,1.35),(sg*.0105,1.195)],.012,10,60+sg,.0036,.006)
 # ---- sleeves: puff on the upper arm
 J=lambda n:np.array(rig.data.bones[n].head_local)
@@ -84,15 +85,15 @@ n=1080; ang=np.arange(n)/n*2*np.pi-np.pi/2; sk=[]
 def ell(a,f,bb): x=a*np.sign(np.cos(ang))*np.abs(np.cos(ang))**.95; return np.stack([x,(f+bb)/2+(bb-f)/2*np.sin(ang)],1)
 def tier(nm,rows,m,waves,amp,seed,thick=.0012,pw=.8,fold=.35):
     """rows: (pixel height, half width px, side front px, side back px) from the reference"""
-    r=np.array(rows,float); v=np.linspace(0,1,18); q=np.stack([np.interp(v,np.linspace(0,1,len(r)),r[:,i]) for i in range(4)],1); e_=ell(rows[-1][1]*S,Y(rows[-1][2]),Y(rows[-1][3])); al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.r_[e_,e_[:1]],axis=0),axis=1))]; ph=2*np.pi*waves*al[:-1]/al[-1]+1.7*noise1(n,int(waves*.45),seed); am=np.clip(1+.42*noise1(n,int(waves*.6),seed+1),.55,1.6); fold=.66*al[-1]/(4*np.pi*waves*amp); wv=(np.sin(ph)+.18*np.sin(2*ph+.8))*am; O=[]
+    r=np.array(rows,float); v=np.linspace(0,1,18); q=np.stack([np.interp(v,np.linspace(0,1,len(r)),r[:,i]) for i in range(4)],1); e_=ell(rows[-1][1]*S,Y(rows[-1][2]),Y(rows[-1][3])); al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.r_[e_,e_[:1]],axis=0),axis=1))]; ph=2*np.pi*waves*al[:-1]/al[-1]+1.7*noise1(n,int(waves*.45),seed); am=np.clip(1+.42*noise1(n,int(waves*.6),seed+1),.55,1.6); fold=.42*al[-1]/(4*np.pi*waves*amp); wv=(np.sin(ph)+.18*np.sin(2*ph+.8))*am; O=[]
     for i,(py,a,f,bb) in enumerate(q):
         e=ell(a*S,Y(f),Y(bb)); N=unit(np.stack([np.cos(ang),np.sin(ang)],1)); tn=np.stack([-N[:,1],N[:,0]],1); A=amp*(.10+.90*v[i]**pw); O.append(np.c_[e+N*(A*wv)[:,None]-tn*(fold*A*np.sin(2*ph)*am)[:,None],np.full(n,Z(py))-.0045*v[i]*noise1(n,int(waves*.6),seed+1)-.0030*v[i]**3*wv])
     o=grid(nm,O,m,True,(12,12),thick=thick); sk.append(o); return np.array(O)
-tier('Skirt lining',[(334,57,602,694),(352,62,600,704),(400,78,592,722),(440,95,584,734)],skirtm(),40,.003,5)
+tier('Skirt lining',[(334,57,602,694),(352,62,600,704),(400,78,592,722),(424,89,588,729)],skirtm(),40,.003,5)
 B2=tier('Skirt tier 2, black',[(384,66,605,712),(398,75,599,719),(409,84.5,592,726),(417,92,586.5,733),(428,98,582,737),(440,102.5,578,739.5),(452,106.5,575,741)],skirtm(),21,.0118,41,pw=1.9,fold=.22)
 B1=tier('Skirt tier 1, black',[(338,55,603,692),(352,64,598,702),(362,72,592.5,709),(376,81.5,587.5,720),(391,88.5,583,729)],skirtm(),20,.0106,51,pw=1.9,fold=.22)
 def under(nm,O,drop,seed):                       # the frill keeps the black tier's folds, a little inside them, then ripples more finely below its edge
-    N_=np.c_[np.cos(ang),np.sin(ang),0*ang]; dn=unit(unit(O[-1]-O[-5])+[0,0,-.55]); a_=1+.30*noise1(n,30,seed);  al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.r_[O[-1],O[-1][:1]],axis=0),axis=1))]; p46=2*np.pi*46*al[:-1]/al[-1]+1.0*noise1(n,30,seed+1); a_=np.clip(a_,.6,1.5); fine=np.sin(p46)*a_; fine2=-np.sin(2*p46)*a_*.75*al[-1]/(4*np.pi*46*.0066)*2.4; rows=[O[16]-N_*.0062,O[17]-N_*.0050-[0,0,.0005]]+[O[-1]-N_*(.0050-.0035*t)+dn*drop*t+N_*(.0066*t**.8*fine)[:,None]+np.c_[-np.sin(ang),np.cos(ang),0*ang]*(.0026*t*fine2)[:,None] for t in np.linspace(.12,1,9)]; rows=np.array(rows); rows[-3:,:,2]-=np.array([.0005,.0010,.0016])[:,None]*fine; sk.append(grid(nm,rows,whitec(),True,(12,12),thick=.0008,offset=-1)); return rows
+    N_=np.c_[np.cos(ang),np.sin(ang),0*ang]; dn=unit(unit(O[-1]-O[-5])+[0,0,-.55]); a_=1+.30*noise1(n,30,seed);  al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.r_[O[-1],O[-1][:1]],axis=0),axis=1))]; p46=2*np.pi*46*al[:-1]/al[-1]+1.0*noise1(n,30,seed+1); a_=np.clip(a_,.6,1.5); fine=np.sin(p46)*a_; fine2=-np.sin(2*p46)*a_*.45*al[-1]/(4*np.pi*46*.0066)*2.4; rows=[O[16]-N_*.0062,O[17]-N_*.0050-[0,0,.0005]]+[O[-1]-N_*(.0050-.0035*t)+dn*drop*t+N_*(.0066*t**.8*fine)[:,None]+np.c_[-np.sin(ang),np.cos(ang),0*ang]*(.0026*t*fine2)[:,None] for t in np.linspace(.12,1,9)]; rows=np.array(rows); rows[-3:,:,2]-=np.array([.0005,.0010,.0016])[:,None]*fine; sk.append(grid(nm,rows,whitec(),True,(12,12),thick=.0008,offset=-1)); return rows
 W1=under('Skirt frill 1, white',B1,.030,21); W2=under('Skirt frill 2, white',B2,.030,31)
 for nm,w_ in(('1',W1),('2',W2)): e=w_[-1]-[0,0,.0004]; tube('Skirt frill edge '+nm,e,.0009,whitec(),5,True)
 # ---- shorts under the skirt, cut from the body
@@ -115,7 +116,7 @@ for sg,s in((1,'L'),(-1,'R')):
         ruffle('Sock frill %s%d'%(s,i+1),C,N,[0,0,-1],h,wlace2(),10,.0098,.24,True,14,.15,70+i*3+(sg>0),.55,full=1.5,lift=.004,power=.65,hvar=.03,scal=(30,.07)); ruffle('Sock frill lining %s%d'%(s,i+1),C-N*.0008,N,[0,0,-1],h*.95,mat('White voile',(.80,.75,.755),.85,.2,'weave',.3,.0003),10,.0093,.23,True,12,None,70+i*3+(sg>0),.55,lift=.0035,power=.65)
         tube('Sock frill cord %s%d'%(s,i+1),C+N*.001+[0,0,.0005],.0016,whitec(),6,True)
     # boots. Outline by height: front, back (side panel) and half width (front panel) read off the reference
-    cx=.078*sg; H=np.array([(236,642,692,20.5),(735,641.5,692,20.5),(745,641,691,20.5),(760,640,690,20),(775,638.5,690,19.5),(785,636,692,19.5),(793,630.5,695,19.8),(800,624,697,20.5),(805,619.5,699,21.4),(809,613.5,699.6,22.3),(812,605,700,23.3),(814.5,596,700.4,24.0),(817.5,588.5,701,24.7),(822,583.5,701.5,25.2),(828,581.2,702,25.5),(834,580.5,702,25.5)],float)[1:]
+    cx=.078*sg; H=np.array([(236,642,692,20.5),(735,641.5,692,20.5),(745,641,691,20.5),(760,640,690,20),(775,638.5,690,19.5),(785,636,692,19.5),(793,633,694.5,19.6),(800,627.5,696.5,20.3),(805,622.5,698,21.2),(809,618,699,22.1),(811.5,611,699.6,23.0),(813.5,601,700,23.7),(816,592,700.4,24.4),(819,586,701,24.9),(823,582.8,701.6,25.3),(828,581.2,702,25.5),(834,580.5,702,25.5)],float)[1:]
     pyr=np.r_[735,np.linspace(737,806,30),np.linspace(807,822,24),np.linspace(823,834,8)]; q=np.stack([np.interp(pyr,H[:,0],H[:,i]) for i in range(4)],1)
     for _ in range(3): q[1:-1]=(q[:-2]+2*q[1:-1]+q[2:])/4
     nb=128; t=np.arange(nb)/nb*2*np.pi-np.pi/2; plan=lambda y:np.interp(y,[-.186,-.165,-.125,-.09,-.045,0,.035,.058],[.80,.93,1.,.95,.78,.74,.76,.70])
@@ -166,7 +167,7 @@ for sg,s in((1,'L'),(-1,'R')):
         tube('Boot lace end %s%d'%(s,sd),drape(kp+spl([(0,0,0),(.008,-.007,-.004),(.017,-.009,-.022),(.022,-.010,-.045),(.021,-.012,-.064)])*[sd,1,1]),.0017,cord(),7)
     # sole: welt, midsole, lugs
     base=H[-1]; out=lambda g,z:np.c_[ring(834,base[1],base[2],base[3],g)[:,:2],np.full(nb,z)]
-    grid('Boot sole '+s,[out(-.03,.0445),out(.0015,.0445),out(.0042,.0425),out(.0045,.037),out(.0030,.0355),out(.0045,.034),out(.0042,.0205),out(.002,.019),out(-.03,.019)],rubber(),True,(14,14)); tube('Boot welt stitching '+s,out(.0028,.0452),.0008,cord(),5,True)
+    grid('Boot sole '+s,[out(-.03,.0422),out(.0012,.0422),out(.0036,.0408),out(.0045,.037),out(.0030,.0355),out(.0045,.034),out(.0042,.0205),out(.002,.019),out(-.03,.019)],rubber(),True,(14,14)); tube('Boot welt stitching '+s,out(.0024,.0428),.0008,cord(),5,True)
     o=resample(out(.0040,0)[:,:2],400,True)[0]; c_=np.array([cx,-.06]); vs=[];fs=[]
     def block(p):                                                        # p: 4 plan corners
         i=len(vs); p=np.array(p); m_=p.mean(0); vs.extend([(*x,.0215) for x in p]+[(*x,.0015) for x in p]+[(*(m_+(x-m_)*.93),0) for x in p]); 
@@ -213,7 +214,7 @@ for v in b.data.vertices:                                                # four 
 s_=b.modifiers.new('Subdivision','SUBSURF'); s_.levels=0; s_.render_levels=1; b.data.polygons.foreach_set('use_smooth',np.ones(len(b.data.polygons),bool)); print('OUTFIT body kept',len(b.data.vertices))
 
 for o in wrap_:                                                        # and never through them: whatever a pose pushes inside a leg comes back out
-    s=o.modifiers.new('Outside the legs','SHRINKWRAP'); s.target=b; s.wrap_method='NEAREST_SURFACEPOINT'; s.wrap_mode='OUTSIDE'; g_=o.vertex_groups.new(name='near the legs'); zc_=np.array([v.co.z for v in o.data.vertices]); wz=ss(.875,.815,zc_); [g_.add([int(i)],float(wz[i]),'REPLACE') for i in np.where(wz>0)[0]]; s.vertex_group=g_.name; s.offset=.003 if 'lining' in o.name else .0130 if 'tier' in o.name else .0080
+    s=o.modifiers.new('Outside the legs','SHRINKWRAP'); s.target=b; s.wrap_method='NEAREST_SURFACEPOINT'; s.wrap_mode='OUTSIDE'; g_=o.vertex_groups.new(name='near the legs'); zc_=np.array([v.co.z for v in o.data.vertices]); wz=ss(.875,.815,zc_); [g_.add([int(i)],float(wz[i]),'REPLACE') for i in np.where(wz>0)[0]]; s.vertex_group=g_.name; s.offset=.003 if 'lining' in o.name else .0110 if 'tier' in o.name else .0062
     with bpy.context.temp_override(object=o,active_object=o): 
         bpy.ops.object.modifier_move_to_index(modifier=s.name,index=1); c_=o.modifiers.new('Soft folds','CORRECTIVE_SMOOTH'); c_.factor=.5; c_.iterations=34; c_.use_pin_boundary=False; bpy.ops.object.modifier_move_to_index(modifier=c_.name,index=2)          # after the legs have pushed the cloth out, so the push spreads into soft folds
 print('OUTFIT pieces',len(coll('Outfit').objects),'faces',sum(len(o.data.polygons) for o in coll('Outfit').objects)); bpy.ops.wm.save_as_mainfile(filepath=P+'/work/outfit.blend')

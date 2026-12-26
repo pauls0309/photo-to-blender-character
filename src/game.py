@@ -86,4 +86,7 @@ for o in list(bpy.data.objects):
 first.parent=rig; m=first.modifiers.new('Armature','ARMATURE'); m.object=rig; json.dump(mats,open(O+'mats.json','w'),indent=1); zz=np.array([v.co.z for v in me.vertices]); un=sum(1 for v in me.vertices if not v.groups); print('GAME mesh points',len(me.vertices),'triangles',sum(len(p.vertices)-2 for p in me.polygons),'materials',len(me.materials),'without weights',un,'height',round(float(np.ptp(zz)),3))
 for o in bpy.context.selected_objects: o.select_set(False)
 first.select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath=O+'game.blend')
+# Unreal counts in centimetres. Left in metres, the root bone gets a scale of 100, which any animation throws away: she shrinks to a dot
+from mathutils import Matrix
+bpy.context.scene.unit_settings.scale_length=.01; first.data.transform(Matrix.Scale(100,4)); rig.data.transform(Matrix.Scale(100,4)); bpy.ops.object.mode_set(mode='EDIT'); e=rig.data.edit_bones['Root']; ln=e.tail-e.head; e.head=(0,0,0); e.tail=ln; e.name='root'; bpy.ops.object.mode_set(mode='OBJECT'); bpy.context.view_layer.update()
 bpy.ops.export_scene.fbx(filepath=O+'SK_Mars.fbx',use_selection=True,object_types={'ARMATURE','MESH'},use_mesh_modifiers=False,mesh_smooth_type='FACE',colors_type='LINEAR',add_leaf_bones=False,bake_anim=False,use_armature_deform_only=False,axis_forward='-Z',axis_up='Y'); print('GAME fbx MB',round(os.path.getsize(O+'SK_Mars.fbx')/1e6,1))

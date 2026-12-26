@@ -49,11 +49,11 @@ for sg in(1,-1):                                                       # face fr
 for k in range(26): lock(deg(180+rng.uniform(-78,78)),deg(rng.uniform(-14,30)),EYE[2]-rng.uniform(.140,.205),rng.uniform(.70,1.),rng.uniform(.0120,.0180),104,flick=rng.uniform(.004,.036),drift=deg(rng.uniform(-20,20)))
 for k in range(70): p=rng.uniform(-np.pi,np.pi); a=abs(np.degrees(p)); lock(p,deg(rng.uniform(30,80)),end_band(a,rng.uniform(0,.8))+rng.normal(0,.01),1.03,rng.uniform(.0045,.0080),30,flick=(.018 if a>32 else 0)*rng.uniform(.6,1.8),drift=rng.normal(0,.16),thick=.6)        # slim loose locks on top
 for k in range(0): p=rng.uniform(-np.pi,np.pi); lock(p,deg(rng.uniform(80,89)),top-rng.uniform(.020,.045),1.045,.005,26,flick=.002,drift=rng.normal(0,.5))    # the little tuft at the whorl
-for z0,m,sp in((.040,20,.012),(.012,24,.012),(-.020,26,.013),(-.052,27,.013),(-.084,27,.013),(-.116,26,.013),(-.148,26,.012),(-.172,24,.012),(-.192,20,.010),(-.205,13,.008)):      # the shag: tiers of flat spikes that stand off the shape
+for z0,m,sp in((.040,20,.012),(.012,24,.012),(-.020,26,.013),(-.052,27,.013),(-.084,27,.013),(-.116,26,.013),(-.148,26,.012),(-.172,26,.011),(-.194,28,.010),(-.214,30,.008)):      # the shag: tiers of flat spikes that stand off the shape
     for i in range(m):
         p=wrap(deg(60+240*(i+rng.uniform(-.4,.4))/m)); a=abs(np.degrees(p)); z=EYE[2]+z0+rng.normal(0,sp*.7)
-        if a<122 and z0<-.13: continue
-        lock(p,deg(rng.uniform(22,62) if z0>-.09 else rng.uniform(4,34)),z,rng.uniform(1.0,1.055),rng.uniform(.0165,.0245)*(1.22 if z0<-.10 else 1),124,flick=rng.uniform(.014,.034)*(1.35 if z0<-.13 else 1),drift=deg(rng.uniform(-24,24)),thick=.26,v=rng.uniform(1.05,1.5),tip=.85)
+        if a<(158 if z0<-.20 else 146 if z0<-.18 else 134 if z0<-.16 else 122) and z0<-.13: continue          # the back comes to a point in the middle
+        lock(p,deg(rng.uniform(22,62) if z0>-.09 else rng.uniform(4,34)),z,rng.uniform(1.0,1.055),rng.uniform(.0165,.0245)*(1.22 if z0<-.10 else 1),124,flick=rng.uniform(.014,.034)*(.55 if z0<-.13 else 1),drift=deg(rng.uniform(-24,24)),thick=.26,v=rng.uniform(1.05,1.5),tip=.85)
 # ---- clothes the hair must lie on
 CB=[]
 for nme in('Blouse','Sleeve L','Sleeve R','Collar band'):
@@ -69,7 +69,7 @@ def rest_on(p,gap):                                                    # push a 
             if g<.0035 and h[3]<.03: p[i]=x=x+n*(.0035-g)
     return p
 M=22; u=np.linspace(0,1,M); PTS=[];COL=[];RAD=[]; g1=np.array([0,0,0.]); mid=.5*(np.interp(1.45,zt,Fr)+np.interp(1.45,zt,Bk))
-DARK=np.array([.0118,.0092,.0096]); WARM=np.array([.046,.0215,.0185]); RED=np.array([.135,.0085,.0100]); guides=[];GW=[]
+DARK=np.array([.0118,.0092,.0096]); WARM=np.array([.040,.0185,.0165]); RED=np.array([.135,.0085,.0100]); guides=[];GW=[]
 for L in locks:
     p0=L['p']; r=scalp(p0,L['el'])
     if r[2]-L['z']<(.090 if abs(p0)<.9 and L['w']<.0145 else .050): continue                                          # too short to lie down: it would curl into a hook
@@ -80,10 +80,10 @@ for L in locks:
     G_=rest_on(G_,.006+.010*rng.random()*(L['lam']>.9)); 
     for _ in range(3): G_[1:-1]=(G_[:-2]+2*G_[1:-1]+G_[2:])/4
     guides.append(G_); GW.append(L['w']); T=unit(np.gradient(G_,axis=0)); N=unit(out+0*T); N=unit(N-T*(N*T).sum(1,keepdims=True)); B=np.cross(T,N); n=int(L['n']*1.15); prof=1.12*L['w']*(.55+.75*np.sin(np.pi*np.clip(u*1.05+.12,0,1))**.8)*(1-np.clip((u-.42)/.58,0,1)**1.25*(.975 if L['lam']>.93 else .94))
-    a=rng.uniform(-1,1,n)*.5*(1+.0); b=rng.normal(0,.30,n).clip(-.6,.6); a+=.0; dome=(.25-a**2)*.9; end=np.clip(1.01-(.34 if L['lam']>.93 else .62)*np.abs(a)**.9*rng.uniform(.45,1.25,n)*(.42 if L['tip']>.5 else 1)-.10*rng.random(n)**2*(.5 if L['tip']>.5 else 1),.5,1.); lj=rng.normal(0,.017); jit=rng.normal(0,1,(n,2)); 
+    a=rng.uniform(-1,1,n)*.5*(1+.0); b=rng.normal(0,.30,n).clip(-.6,.6); a+=.0; dome=(.25-a**2)*.9; end=np.clip(1.01-(.34 if L['lam']>.93 else .62)*np.abs(a)**.9*rng.uniform(.45,1.25,n)*(.24 if L['tip']>.5 else 1)-.10*rng.random(n)**2*(.5 if L['tip']>.5 else 1),.5,1.); lj=rng.normal(0,.017); jit=rng.normal(0,1,(n,2)); 
     for i in range(n):
         ui=u*min(end[i],1.); tt=ui*(M-1); j=np.minimum(tt.astype(int),M-2); f=(tt-j)[:,None]; it=lambda A:A[j]*(1-f)+A[j+1]*f; pw=np.interp(ui,u,prof); fr=.00055*np.sin(ui*(7+3*jit[i,0])+6*jit[i,1])*ss(.1,.7,ui)
-        PTS.append(it(G_)+it(B)*(a[i]*2*pw*.5+fr+.0004*jit[i,0]*ss(.6,1,ui))[:,None]+it(N)*((b[i]*L['th']*.55+dome[i]*.42)*pw+.0003*jit[i,1]*ss(.6,1,ui))[:,None]); z=PTS[-1][:,2]; v=rng.uniform(.80,1.25); kz=ss(1.455,1.362,z+rng.normal(0,.007)+lj); tp=ss(.50,1,ui)*L['tip']*(1-kz)*(1 if L['z']<EYE[2]+.03 else .5)*rng.uniform(.4,1.2); c=DARK*(1-tp)[:,None]+WARM*tp[:,None]; c=c*(1-kz[:,None])+RED*kz[:,None]*(.62+.38*ss(1.44,1.35,z))[:,None]; COL.append(c*v*L['v']*((.42+.95*ss(.20,.95,ui))[:,None] if L['tip']>.5 else .80)); RAD.append(.000082*(1-.70*ss(.70,1,u))*np.where(i%9==0,.8,1.))
+        PTS.append(it(G_)+it(B)*(a[i]*2*pw*.5+fr+.0004*jit[i,0]*ss(.6,1,ui))[:,None]+it(N)*((b[i]*L['th']*.55+dome[i]*.42)*pw+.0003*jit[i,1]*ss(.6,1,ui))[:,None]); z=PTS[-1][:,2]; v=rng.uniform(.80,1.25); kz=ss(1.455,1.362,z+rng.normal(0,.007)+lj); tp=ss(.50,1,ui)*L['tip']*(1-kz)*(1 if L['z']<EYE[2]+.03 else .5)*rng.uniform(.4,1.2); c=DARK*(1-tp)[:,None]+WARM*tp[:,None]; c=c*(1-kz[:,None])+RED*kz[:,None]*(.62+.38*ss(1.44,1.35,z))[:,None]; COL.append(c*v*L['v']*((.55+.60*ss(.20,.95,ui))[:,None] if L['tip']>.5 else .80)); RAD.append(.000082*(1-.70*ss(.70,1,u))*np.where(i%9==0,.8,1.))
 # stray hairs
 for k in range(420):
     G_=guides[rng.integers(len(guides))]; o_=rng.normal(0,.0045,3); w=rng.normal(0,.010,3); q=G_+o_*ss(0,.3,u)[:,None]+w*(u**2)[:,None]
