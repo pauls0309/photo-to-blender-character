@@ -43,6 +43,7 @@ The code here is under the [MIT licence](LICENSE). It downloads these, which kee
 | [Google GNM](https://github.com/google/GNM) (head model and face fitting) | Apache 2.0 |
 | [MPFB 2](https://github.com/makehumancommunity/mpfb2) (body and rig, in Blender) | code GPL 3.0 or later |
 | MakeHuman system assets (skin of the arms and legs) | CC0 |
+| [ambientCG Fabric036](https://ambientcg.com/view?id=Fabric036) (weave of the black cloth) | CC0 |
 | [mpfb-mcp](https://github.com/makehumancommunity/mpfb-mcp) (optional) | GPL 3.0 or later |
 | [Blender](https://www.blender.org) | GPL |
 

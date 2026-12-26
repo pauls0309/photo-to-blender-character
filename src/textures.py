@@ -67,3 +67,10 @@ rib=16; u=x*rib/N; v=y*48/N; c=(u%1)-.5; col=np.exp(-(c/.30)**4); ch=np.abs(np.s
 pt=rng.random((2600,2))*N; from scipy.spatial import cKDTree
 Q=np.concatenate([pt+[a,b] for a in(-N,0,N) for b in(-N,0,N)]); dd,_=cKDTree(Q).query(np.stack([x.ravel(),y.ravel()],1),2); e=(dd[:,1]-dd[:,0]).reshape(N,N); save('leather',.25+.6*np.clip(e/7,0,1)**.6+.06*wrap(rng.normal(0,1,(N,N)),2)*4)
 s=wrap(rng.normal(0,1,(N,N)),(.6,30)); save('satin',.5+.12*s/s.std())
+
+# black cloth: a scanned weave, Fabric036 from ambientCG (CC0). Without a connection the drawn weave stands in
+import io,urllib.request,zipfile,shutil
+if not os.path.exists(P+'linen.png') or os.environ.get('REFETCH'):
+    try:
+        q=urllib.request.Request('https://ambientcg.com/get?file=Fabric036_1K-JPG.zip',headers={'User-Agent':'Mozilla/5.0'}); z=zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(q,timeout=60).read())); a=np.asarray(Image.open(io.BytesIO(z.read('Fabric036_1K-JPG_Displacement.jpg'))).convert('L')).astype(float); lo,hi=np.percentile(a,[1,99]); save('linen',(a-lo)/(hi-lo)); print('LINEN scan')
+    except Exception as e: shutil.copyfile(P+'weave.png',P+'linen.png'); print('LINEN drawn weave instead:',e)

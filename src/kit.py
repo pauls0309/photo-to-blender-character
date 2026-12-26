@@ -90,8 +90,8 @@ def mat(name,rgb,rough=.6,spec=.4,tex=None,bump=.3,dist=.0006,scale=1.,sheen=0,m
             nt.links.new(q.outputs[1],I['Alpha']); m.surface_render_method='DITHERED'
     return m
 BLACK=(.046,.0410,.0425); WHITE=(.84,.785,.79)
-cotton=lambda:mat('Black cotton',BLACK,.88,.20,'weave',.8,.0006,1.,.18,vary=.35)
-skirtm=lambda:mat('Black skirt cloth',(.040,.0360,.0372),.86,.2,'weave',.6,.0005,1.,.18,vary=.25)
+cotton=lambda:mat('Black cotton',BLACK,.88,.20,'linen',.9,.0006,.6,.18,vary=.35)
+skirtm=lambda:mat('Black skirt cloth',(.040,.0360,.0372),.86,.2,'linen',.75,.0005,.6,.18,vary=.25)
 satin=lambda:mat('Black satin',(.0245,.0235,.0255),.47,.42,'satin',.10,.0004,(4,4),0)
 whitec=lambda:mat('White cotton',WHITE,.8,.3,'weave',.3,.0003,1.,.1,vary=.06)
 wlace=lambda:mat('White lace',(.84,.79,.79),.75,.3,bump=.8,dist=.0010,alpha='lace')

@@ -6,7 +6,7 @@ def normal(h,px,py,depth,wrap=True):
     r=lambda a,k,x:np.roll(a,k,x) if wrap else np.concatenate([a[:, :1],a[:,:-1]],1) if (k,x)==(1,1) else np.concatenate([a[:,1:],a[:,-1:]],1) if x==1 else np.concatenate([a[:1],a[:-1]]) if k==1 else np.concatenate([a[1:],a[-1:]])
     gx=(r(h,-1,1)-r(h,1,1))/2*depth/px; gy=(r(h,-1,0)-r(h,1,0))/2*depth/py; n=np.stack([-gx,-gy,np.ones_like(h)],-1); n/=np.linalg.norm(n,axis=-1,keepdims=True); return ((n*.5+.5)*255+.5).astype(np.uint8)[...,::-1]
 # picture: width and height in metres on her, depth of the relief in metres
-for n,w,h,d in(('weave',.0625,.0625,.00020),('leather',.0714,.0714,.00012),('satin',.0125,.0125,.00003),('knit',.0625,.0625,.0008),('lace',.12,.06,.0007),('lace_small',.15,.056,.0006),('lace_head',.14,.046,.0007),('lace_trim',.05,.025,.0008),('lace_dense',.085,.02,.0006),('face_hgt',.34,.34,.00008)):
+for n,w,h,d in(('weave',.0625,.0625,.00020),('linen',.104,.104,.00025),('leather',.0714,.0714,.00012),('satin',.0125,.0125,.00003),('knit',.0625,.0625,.0008),('lace',.12,.06,.0007),('lace_small',.15,.056,.0006),('lace_head',.14,.046,.0007),('lace_trim',.05,.025,.0008),('lace_dense',.085,.02,.0006),('face_hgt',.34,.34,.00008)):
     a=rd(n); g=(a if a.ndim==2 else a[...,0]).astype(np.float32)/255; H,W=g.shape; k=1.0 if n!='face_hgt' else .6; g=cv2.GaussianBlur(g,(0,0),k); cv2.imwrite(O+f'T_{n}_N.png',normal(g,w/W,h/H,d,n!='face_hgt'))
     if a.ndim==3 and a.shape[2]==4: cv2.imwrite(O+f'T_{n}_M.png',np.dstack([np.zeros((H,W),np.uint8),a[...,3],a[...,0]]))          # red height, green cover
     elif n!='face_hgt': cv2.imwrite(O+f'T_{n}_M.png',np.dstack([np.zeros((H,W),np.uint8),np.full((H,W),255,np.uint8),(g*255).astype(np.uint8)]))

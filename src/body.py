@@ -16,7 +16,7 @@ b.name='Bone body'; r=H.add_builtin_rig(b,'default_no_toes'); r.name='Bone rig'
 # the reference's stance: legs together, arms straighter and lower; made the rest pose so clothes are cut on it
 from mathutils import Vector,Matrix
 import math
-bpy.context.view_layer.objects.active=r; SOLE=.035
+bpy.context.view_layer.objects.active=r; SOLE=.035; TWIST=float(os.environ.get('TWIST','25'))
 def aim(n,d,child):
     bpy.context.view_layer.update(); p=r.pose.bones[n]; h=r.matrix_world@p.head; e=r.matrix_world@r.pose.bones[child].head
     q=(e-h).normalized().rotation_difference(Vector(d).normalized()); m=Matrix.Translation(h)@q.to_matrix().to_4x4()@Matrix.Translation(-h); p.matrix=r.matrix_world.inverted()@m@r.matrix_world@p.matrix
@@ -25,12 +25,13 @@ def level(n):                                    # keep the feet as they were
 for sd,g in(('L',1),('R',-1)):
     aim('upperleg01.'+sd,(-.006*g,-.02,-.80),'foot.'+sd); level('foot.'+sd)
     r.pose.bones['clavicle.'+sd].scale=(1,.86,1)
-    r.pose.bones['upperarm01.'+sd].scale=(.88,.945,.88); r.pose.bones['wrist.'+sd].scale=(1.12,1.05,1.12)                     # the turnaround's arms are shorter and finer
-    aim('upperarm01.'+sd,(math.sin(math.radians(30))*g,.02,-math.cos(math.radians(30))),'lowerarm01.'+sd); aim('lowerarm01.'+sd,(math.sin(math.radians(43))*g,-.13,-math.cos(math.radians(43))),'wrist.'+sd)
+    r.pose.bones['upperarm01.'+sd].scale=(.99,.945,.99); r.pose.bones['wrist.'+sd].scale=(1.03,1.05,1.03)                     # the turnaround's arms are shorter and finer
+    aim('upperarm01.'+sd,(math.sin(math.radians(32))*g,.02,-math.cos(math.radians(32))),'lowerarm01.'+sd); aim('lowerarm01.'+sd,(math.sin(math.radians(39))*g,-.13,-math.cos(math.radians(39))),'wrist.'+sd)
+    bpy.context.view_layer.update(); p=r.pose.bones['wrist.'+sd]; ax=(r.pose.bones['finger3-1.'+sd].head-p.head).normalized(); h=p.head.copy(); p.matrix=Matrix.Translation(h)@Matrix.Rotation(math.radians(TWIST)*g,4,ax)@Matrix.Translation(-h)@p.matrix; aim('wrist.'+sd,ax+Vector((.10*g,0,0)),'finger3-1.'+sd)          # the back of the hand turned a little to the front, as in the turnaround
     bpy.context.view_layer.update(); hd=lambda n:r.matrix_world@r.pose.bones[n].head; mid=(hd('finger3-2.'+sd)-hd('finger3-1.'+sd)).normalized(); wr=(hd('finger3-1.'+sd)-hd('wrist.'+sd)).normalized(); across=(hd('finger2-1.'+sd)-hd('finger5-1.'+sd)).normalized(); palm=wr.cross(across)*g; palm=palm if palm.x*g<0 else -palm
     for i,(keep,c1,c2) in {2:(.30,.10,.20),3:(1.,.14,.26),4:(.30,.18,.32),5:(.30,.22,.38)}.items():        # fingers together and a little curled, as in the turnaround
         for a_,b_,cu in((1,2,c1),(2,3,c2)): d=(hd(f'finger{i}-{b_}.'+sd)-hd(f'finger{i}-{a_}.'+sd)).normalized(); aim(f'finger{i}-{a_}.'+sd,(d*keep+mid*(1-keep)+palm*cu if a_==1 else d+palm*cu),f'finger{i}-{b_}.'+sd)
-    d=(hd('finger1-2.'+sd)-hd('finger1-1.'+sd)).normalized(); aim('finger1-1.'+sd,d*.55+wr*.65+palm*.10,'finger1-2.'+sd)
+    d=(hd('finger1-2.'+sd)-hd('finger1-1.'+sd)).normalized(); aim('finger1-1.'+sd,d*.85+wr*.30+palm*.05,'finger1-2.'+sd)
 bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); mk=[m for m in b.modifiers if m.type=='MASK']
 for m in mk: m.show_viewport=False
 dg=bpy.context.evaluated_depsgraph_get(); ev=b.evaluated_get(dg); co=[v.co.copy() for v in ev.data.vertices]
