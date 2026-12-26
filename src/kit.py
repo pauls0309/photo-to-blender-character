@@ -42,11 +42,11 @@ def ball(name,c,r,mat,n=16,col='Outfit',sq=(1,1,1)):
     t=np.linspace(0,np.pi,n//2+1); a=np.arange(n)/n*2*np.pi; G=np.stack([np.sin(t)[:,None]*np.cos(a),np.sin(t)[:,None]*np.sin(a),np.cos(t)[:,None]*np.ones(n)],-1)*r*np.array(sq)+np.array(c); return grid(name,G,mat,True,col=col)
 def resample(p,n,close=False):
     p=np.asarray(p,float); q=np.concatenate([p,p[:1]]) if close else p; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; t=np.linspace(0,s[-1],n,endpoint=not close); return np.stack([np.interp(t,s,q[:,i]) for i in range(q.shape[1])],1),s[-1]
-def ruffle(name,C,N,D,h,mat,waves=0,amp=.006,flare=.3,close=False,rows=9,tile=None,seed=0,fold=.45,thick=0,col='Outfit',full=1.,lift=0.,vtop=1.,vbot=0.,power=.8,length=None,hvar=.0):
+def ruffle(name,C,N,D,h,mat,waves=0,amp=.006,flare=.3,close=False,rows=9,tile=None,seed=0,fold=.45,thick=0,col='Outfit',full=1.,lift=0.,vtop=1.,vbot=0.,power=.8,length=None,hvar=.0,scal=None):
     """a gathered strip: C its sewn line, N outward, D the way it hangs, h its depth. waves = folds in all; tile = metres of lace to one picture; full = how much longer the cloth is than the line"""
     C=np.asarray(C,float); n=len(C); N=unit(np.broadcast_to(N,C.shape)); D=unit(np.broadcast_to(D,C.shape)); T=unit(np.roll(C,-1,0)-np.roll(C,1,0)) if close else unit(np.gradient(C,axis=0)); L=np.linalg.norm(np.diff(C,axis=0),axis=1).sum(); u=np.arange(n)/(n if close else n-1)
-    k=max(int(waves*.8),3); nz=noise1(n,k,seed) if close else noise1(n,k,seed); a2=1+.35*noise1(n,k,seed+1); ph=2*np.pi*(waves*u)+.55*nz; w=np.sin(ph)+.22*np.sin(2*ph+1.3); v=np.linspace(0,1,rows); g=v**power; hh=h*(1+hvar*noise1(n,k,seed+2))
-    G=C[None]+(v[:,None]*hh[None])[...,None]*D[None]+(flare*h*v[:,None]+lift*np.sin(np.pi*v)[:,None]+amp*g[:,None]*(w*a2)[None])[...,None]*N[None]+(fold*amp*g[:,None]*(np.sin(2*ph)*a2)[None])[...,None]*T[None]
+    k=max(int(waves*.8),3); nz=noise1(n,k,seed) if close else noise1(n,k,seed); a2=1+.35*noise1(n,k,seed+1); ph=2*np.pi*(waves*u)+.55*nz; a2=np.clip(a2,.55,1.6); w=np.sin(ph)+.10*np.sin(2*ph+1.3); fold=min(fold,.80*L/(4*np.pi*max(waves,1)*amp)); v=np.linspace(0,1,rows); g=v**power; hh=h*(1+hvar*noise1(n,k,seed+2)); sc=1-(scal[1]*(1-np.abs(np.sin(np.pi*scal[0]*u))**.7) if scal else 0*u)          # scal: how many scallops, how deep
+    G=C[None]+(v[:,None]*hh[None]*(1-(1-sc[None])*v[:,None]**2))[...,None]*D[None]+(flare*h*v[:,None]+lift*np.sin(np.pi*v)[:,None]+amp*g[:,None]*(w*a2)[None])[...,None]*N[None]-(fold*amp*g[:,None]*(np.sin(2*ph)*a2)[None])[...,None]*T[None]          # minus: the crests open into round tubes, plus would pinch them
     m=n+(1 if close else 0); U=np.linspace(0,1,m); U=U*(max(round(L*full/tile),1) if close else L*full/tile) if tile else U*L*30; uvs=np.stack(np.broadcast_arrays(U[None],(vtop+(vbot-vtop)*v)[:,None]),-1)
     return grid(name,G,mat,close,thick=thick,uvs=uvs,col=col)
 # ---- cross sections of the body
@@ -82,22 +82,26 @@ def mat(name,rgb,rough=.6,spec=.4,tex=None,bump=.3,dist=.0006,scale=1.,sheen=0,m
     if t:
         q=nt.nodes.new('ShaderNodeTexImage'); q.image=img(t); q.location=(-700,0); uv=nt.nodes.new('ShaderNodeUVMap'); uv.location=(-1100,0); mp=nt.nodes.new('ShaderNodeMapping'); mp.location=(-900,0); mp.inputs['Scale'].default_value=(scale,scale,1) if np.isscalar(scale) else (*scale,1); nt.links.new(uv.outputs[0],mp.inputs[0]); nt.links.new(mp.outputs[0],q.inputs[0])
         bp=nt.nodes.new('ShaderNodeBump'); bp.location=(-300,-200); bp.inputs['Strength'].default_value=bump; bp.inputs['Distance'].default_value=dist; nt.links.new(q.outputs[0],bp.inputs['Height']); nt.links.new(bp.outputs[0],I['Normal'])
+        if name in('Black cotton','Black skirt cloth'):                    # soft creases over the weave, and a sheen that wanders with them
+            tc=nt.nodes.new('ShaderNodeTexCoord'); m2=nt.nodes.new('ShaderNodeMapping'); m2.inputs['Scale'].default_value=(9,9,26) if name=='Black cotton' else (22,22,5); ns=nt.nodes.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=1.; ns.inputs['Detail'].default_value=2.; nt.links.new(tc.outputs['Object'],m2.inputs[0]); nt.links.new(m2.outputs[0],ns.inputs['Vector']); b2=nt.nodes.new('ShaderNodeBump'); b2.inputs['Strength'].default_value=.55; b2.inputs['Distance'].default_value=.007; nt.links.new(ns.outputs[0],b2.inputs['Height']); nt.links.new(b2.outputs[0],bp.inputs['Normal']); rr=nt.nodes.new('ShaderNodeMapRange'); rr.inputs[1].default_value=.3; rr.inputs[2].default_value=.7; rr.inputs[3].default_value=rough-.12; rr.inputs[4].default_value=rough+.06; nt.links.new(ns.outputs[0],rr.inputs[0]); nt.links.new(rr.outputs[0],I['Roughness'])
         if vary:
             r=nt.nodes.new('ShaderNodeMix'); r.data_type='RGBA'; r.location=(-300,200); nt.links.new(q.outputs[0],r.inputs[0]); r.inputs[6].default_value=(*[c*(1-vary) for c in rgb],1); r.inputs[7].default_value=(*[min(1,c*(1+vary*.6)) for c in rgb],1); nt.links.new(r.outputs[2],I['Base Color'])
         if alpha:
             nt.links.new(q.outputs[1],I['Alpha']); m.surface_render_method='DITHERED'
     return m
-BLACK=(.0225,.0208,.0228); WHITE=(.80,.755,.765)
-cotton=lambda:mat('Black cotton',BLACK,.82,.28,'weave',.55,.0004,1.,.0,vary=.35)
-skirtm=lambda:mat('Black skirt cloth',(.0190,.0178,.0192),.78,.3,'weave',.35,.0003,1.,0,vary=.25)
-satin=lambda:mat('Black satin',(.017,.0162,.0185),.47,.42,'satin',.10,.0004,(4,4),0)
+BLACK=(.046,.0410,.0425); WHITE=(.84,.785,.79)
+cotton=lambda:mat('Black cotton',BLACK,.88,.20,'weave',.8,.0006,1.,.18,vary=.35)
+skirtm=lambda:mat('Black skirt cloth',(.040,.0360,.0372),.86,.2,'weave',.6,.0005,1.,.18,vary=.25)
+satin=lambda:mat('Black satin',(.0245,.0235,.0255),.47,.42,'satin',.10,.0004,(4,4),0)
 whitec=lambda:mat('White cotton',WHITE,.8,.3,'weave',.3,.0003,1.,.1,vary=.06)
 wlace=lambda:mat('White lace',(.84,.79,.79),.75,.3,bump=.8,dist=.0010,alpha='lace')
-wlace2=lambda:mat('White lace, small',(.84,.79,.79),.75,.3,bump=.8,dist=.0008,alpha='lace_small')
-hlace=lambda:mat('White lace, headdress',(.86,.82,.82),.8,.2,bump=.45,dist=.0007,alpha='lace_head')
-blace=lambda:mat('Black lace',(.029,.0265,.030),.7,.35,bump=.8,dist=.0010,alpha='lace_dense')
-knit=lambda:mat('White ribbed knit',(.80,.75,.755),.88,.25,'knit',.8,.0012,1.,.15,vary=.10)
-leather=lambda:mat('Black leather',(.0125,.0120,.0125),.40,.5,'leather',.28,.0004,1.)
+wlace2=lambda:mat('White lace, small',(.84,.79,.79),.75,.3,bump=.35,dist=.0005,alpha='lace_small')
+hlace=lambda:mat('White lace, headdress',(.99,.95,.95),.8,.2,bump=.55,dist=.0010,alpha='lace_head',sss=.4)
+cordw=lambda:mat('White lace cord',(.97,.92,.91),.75,.3)
+trim=lambda:mat('White lace, trim',(.90,.85,.84),.75,.3,bump=.9,dist=.0012,alpha='lace_trim')
+blace=lambda:mat('Black lace',(.056,.0520,.0560),.7,.35,bump=.8,dist=.0010,alpha='lace_dense')
+knit=lambda:mat('White ribbed knit',(.85,.795,.795),.88,.25,'knit',.8,.0012,1.,.15,vary=.10)
+leather=lambda:mat('Black leather',(.0270,.0255,.0260),.50,.42,'leather',.28,.0004,1.)
 rubber=lambda:mat('Black rubber',(.016,.0155,.016),.62,.4,'leather',.2,.0002,2.)
 metal=lambda:mat('Nickel',(.62,.60,.58),.22,.5,metal=1)
 button=lambda:mat('Black pearl button',(.02,.019,.022),.12,.7,coat=.6)
@@ -116,6 +120,8 @@ def skin(o,rig,V,W,names,only=None,k=6,floor=None):
         for _,j,d in skin.t.find_n(v.co,k): R[i]+=W[j]/(d+.004)
     R/=R.sum(1)[:,None]
     if only is not None: R=only(np.array([v.co for v in o.data.vertices]),R)
+    if o.name.startswith('Button'): R[:]=R.mean(0)                          # a button is hard: it moves as one
+    R=np.where((R>=np.sort(R,1)[:,-4][:,None])&(R>.01),R,0); R/=R.sum(1)[:,None]          # four bones a point at most, as game engines want
     for j in np.where(R.max(0)>.01)[0]:
         g=o.vertex_groups.new(name=names[j]); [g.add([int(i)],float(R[i,j]),'REPLACE') for i in np.where(R[:,j]>.01)[0]]
 def body_data():

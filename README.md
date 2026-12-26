@@ -11,7 +11,7 @@ Reference pictures in, a rigged and textured Blender character out. This is the 
 ## What to expect
 
 - **This is not a one-click converter.** The tools are general, but the measurements in the scripts (eyelid points, skirt lengths, hair outline) belong to this character. For yours, you or Claude measure your pictures and change them. The playbook says which ones.
-- The hair is real strands for Blender's Cycles renderer. The model isn't ready for a game engine.
+- The hair is real strands for Blender's Cycles renderer. `src/game.py` makes a lighter version for Unreal: one mesh, hair cards, and bones named like Unreal's mannequin.
 - The rig moves the body and head. The face has no expression controls.
 - The reference pictures, renders and the finished `.blend` are not included, so the head and hair steps need [your own pictures](refs/README.md). The body and outfit build without any.
 
@@ -27,6 +27,11 @@ Run these in Git Bash, in this folder.
 | `bash shape.sh` | face shape only, laid over the reference, without Blender |
 | `bash cmp.sh work/full.blend a1` | the face beside the reference, same camera and size |
 | `bash heads.sh work/full.blend a1` | front, side, back and three-quarter head |
+| `bash build.sh [stage]` | everything after the face fit, stages side by side; stops at the first error |
+| `bash shots.sh r1` | seven fixed views beside the reference, and an outline overlay with a match score |
+| `bash run.sh work/full.blend clip` | counts garment faces that cross, standing and posed |
+| `bash run.sh work/full.blend topo` | face types, stray points and bones a point |
+| `bash run.sh work/full.blend game` | the Unreal version; then run `unreal/1_` to `3_` with `python -X utf8 unreal/ue_py.py <file>` while the editor is open |
 | `bash final.sh` | final pictures, a packed `character.blend` and a rig test |
 
 ## Licences

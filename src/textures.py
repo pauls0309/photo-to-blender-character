@@ -26,12 +26,12 @@ def lace(name,W=2048,H=1024,nsc=4,depth=110,big=1.,net=22,netw=3,fill=0.):
             a=rot+i*2*np.pi/k; ring(cx+np.cos(a)*R*.62,cy+np.sin(a)*R*.62,R*.42,R*.30,a,wd)
         ring(cx,cy,R*.16,R*.16,0,wd); ring(cx,cy,R*.06,R*.06,0,wd)
     def leaf(cx,cy,l,rot): ring(cx+np.cos(rot)*l/2,cy+np.sin(rot)*l/2,l/2,l*.22,rot,7); L([(cx,cy),(cx+np.cos(rot)*l*.9,cy+np.sin(rot)*l*.9)],4)
-    for o,wd in((0,13),(26*S,7)): L(list(zip(x.tolist(),(edge-o).tolist())),wd)          # corded border
+    for o,wd in((0,19),(28*S,9)): L(list(zip(x.tolist(),(edge-o).tolist())),wd)          # corded border
     k=int(nsc*13); 
     for i in range(k):                                                                      # little loops along it
         u=(i+.5)/k*w; e=np.interp(u,x,edge); s=(np.interp(u+8,x,edge)-np.interp(u-8,x,edge))/16; m=np.hypot(1,s); ring(u-s/m*-15*S*-1,e+15*S/m,15*S,13*S,np.arctan(s),6)
     for i in range(nsc):
-        cx=(i+.5)*per; flower(cx,h-46*S-150*S*big,120*S*big,np.pi/2,6 if big<1 else 5,10); flower(i*per,h-46*S-depth*S-120*S*big,70*S*big,-np.pi/2)
+        cx=(i+.5)*per; flower(cx,h-46*S-150*S*big,120*S*big,np.pi/2,6 if big<1 else 5,14 if big==1 else 10); flower(i*per,h-46*S-depth*S-120*S*big,70*S*big,-np.pi/2,5,13 if big==1 else 9)
         for sg in(-1,1): leaf(cx+sg*125*S*big,h-46*S-190*S*big,75*S*big,np.pi/2-sg*2.2); leaf(cx+sg*120*S*big,h-46*S-110*S*big,60*S*big,np.pi/2-sg*1.0)
         for j,yy in enumerate(np.arange(h-46*S-(depth+330)*S*big,60*S,-190*S*big)):
             flower(cx+(j%2-.5)*per*.5,yy,62*S*big,j)
@@ -42,7 +42,22 @@ def lace(name,W=2048,H=1024,nsc=4,depth=110,big=1.,net=22,netw=3,fill=0.):
     f=lambda i:np.asarray(i.resize((W,H),Image.LANCZOS)).astype(float)/255
     T,B,N=f(thread),f(body),f(nt); a=np.maximum(np.maximum(T,N*B*.62),B*fill); solid=np.clip(G(T,3)*.0+T,0,1); hgt=np.clip(.25*N*B+.75*G(solid,1.3),0,1); tw=.5+.5*np.sin((np.arange(W)[None]+np.arange(H)[:,None])*2*np.pi/8); hgt=hgt*(1-.18*tw*(T>.5))
     save(name,np.dstack([hgt]*3+[a])); print('LACE',name,'cover',a.mean().round(2))
-lace('lace',nsc=4); lace('lace_head',nsc=4,fill=.42); lace('lace_dense',H=512,nsc=8,depth=52,big=.55,net=20,fill=.86); lace('lace_small',H=512,nsc=8,depth=52,big=.55,net=20)
+lace('lace',nsc=4); lace('lace_head',nsc=4,fill=.88); lace('lace_dense',H=512,nsc=8,depth=52,big=.55,net=20,fill=.86); lace('lace_small',H=512,nsc=8,depth=52,big=.55,net=20,fill=.95)
+def trim(name,W=1024,H=512,S=3):
+    """flowers along the top, crossed arches below: the ends of the bows"""
+    i=Image.new('L',(W*S,H*S),0); d=ImageDraw.Draw(i); k=3; p=W*S/k; t=np.linspace(0,np.pi,40)
+    def L(q,w):
+        for o in(-W*S,0,W*S): d.line([(a+o,b) for a,b in q],fill=255,width=int(w*S),joint='curve')
+    for j in range(k):
+        for sh,r,y0,w in((0,.60,200,24),(.5,.60,200,24),(0,.30,215,18),(.5,.30,215,18)): c=(j+sh+.5)*p; L([(c+r*p*np.cos(a),(y0+(255 if r>.5 else 150)*np.sin(a))*S) for a in t],w)
+        for sh,y,R in((0,110,72),(.5,140,56)):
+            cx,cy=(j+sh+.5)*p,y*S
+            for m in range(5): a=m*2*np.pi/5-np.pi/2; x,z=cx+np.cos(a)*R*S*.72,cy+np.sin(a)*R*S*.72; e=R*S*.50; [d.ellipse((x+o-e,z-e,x+o+e,z+e),fill=235) for o in(-W*S,0,W*S)]
+            d.ellipse((cx-R*S*.28,cy-R*S*.28,cx+R*S*.28,cy+R*S*.28),fill=150)
+    L([(0,208*S),(W*S,208*S)],20); m=15
+    for j in range(m): c=(j+.5)*W*S/m; u=((c/p)%.5)*2; y=(200+255*np.sqrt(max(0,1-((u-.5)/.60*.5)**2)))*S; d.ellipse((c-24*S,y-24*S,c+24*S,y+24*S),fill=245)
+    a=np.asarray(i.resize((W,H),Image.LANCZOS)).astype(float)/255; save(name,np.dstack([np.clip(G(a,3.),0,1)]*3+[np.clip(a*1.3,0,1)]))
+trim('lace_trim')
 rng=np.random.default_rng(1); N=1024
 def wrap(a,s): return G(a,s,mode='wrap')
 y,x=np.mgrid[0:N,0:N]; k=64; u=x*k/N; v=y*k/N                                                # plain weave with slubs

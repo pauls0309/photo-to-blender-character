@@ -11,9 +11,17 @@ def shade(b,Q,sk,M,E,out,k=1):
     c=np.stack([v*230]*3,-1); c[g('eye_exteriors')]*=[1.1,1.1,1.1]; c[g('upper_lip')]*=[.7,.7,1.1]; c[g('lower_lip')]*=[.8,.8,1.1]; c[T<0]=200; cv2.imwrite(out,np.clip(c,0,255).astype(np.uint8))
 # ---- where things are in the reference, read off its picture: pixels from the middle line, and down
 CX=451
-LID_U=[(76,352),(82,344),(90,333),(98,321),(106,311),(115,303.5),(127,298.5),(141,296),(155,296),(169,299),(183,305),(196,313),(207,321),(213,326)]; LID_L=[(76,352),(87,351),(99,349),(114,349),(127,350),(141,352),(156,352),(171,350),(185,345),(197,338),(206,331),(213,326)]; IRIS=(141,318)
-LIP=dict(UT=[(0,561),(12,557),(25,554.5),(38,557),(52,565),(66,574),(80,581.5),(90,583.5)],UB=[(0,580),(15,580),(30,581),(45,584),(60,586.5),(75,586.5),(90,583.5)],LT=[(0,592),(20,591.5),(35,590),(50,589),(70,587.5),(90,583.5)],LB=[(0,637),(15,636),(30,632),(45,625),(60,614),(72,604),(82,594),(90,583.5)])
-JAW=[(0,741),(40,736),(78,720),(113,700),(142,680),(166,660),(185,640),(199,620),(219,580),(231,540),(238,500)]
+LID_U=[(76,352),(82,344),(90,333),(98,321),(106,311),(115,303.5),(127,298.5),(141,296),(155,296),(169,299),(183,305),(196,313),(207,321),(213,326)]; LID_L=[(76,352),(87,351),(99,349),(114,349),(127,350),(141,352),(156,352),(171,350),(185,345),(197,338),(206,331),(213,326)]
+calm=lambda c,up,dn=0:[(x,y+(up if up else -dn)*float(np.sin(np.pi*np.clip((x-76)/137,0,1)))) for x,y in c]          # the opening a little lower than measured: on a 3D face the full height stares
+LID_U,LID_L=calm(LID_U,8.0),calm(LID_L,0,2.0); IRIS=(141,321.2)
+# the mouth is closed: MOUTH is where the lips meet, its shape read off face_clean.png and set at bone1.png's height. GAP is the opening bone1.png shows, upper edge and lower edge; close_mouth() shuts it in the picture too
+MOUTH=[(0,587),(15,585.7),(27,584.3),(45,585.6),(60,587.6),(75,588.6),(90,586.5)]; GAP=([(0,578),(30,578),(45,582),(60,585.5),(75,586.5),(90,585.5)],[(0,596.5),(20,596),(45,592),(70,590.5),(90,587.5)])
+LIP=dict(UT=[(0,562),(12,558),(25,555),(38,557.5),(52,565),(66,574),(80,582),(90,586.5)],UB=[(x,y+.7) for x,y in MOUTH],LT=[(x,y-.1) for x,y in MOUTH],LB=[(0,637),(15,636),(30,632),(45,625),(60,614),(72,604),(82,595),(90,586.5)])
+def close_mouth(im,k):
+    """im: the 900 px window at k times the size. Each column's lips are stretched until they meet"""
+    x=np.abs((np.arange(900*k)+.5)/k-CX); at=lambda c:np.interp(x,*np.array(c,float).T); T,B,m,u,l=at(LIP['UT'])+6,at(LIP['LB'])-6,at(MOUTH),at(GAP[0]),at(GAP[1]); y=np.repeat(((np.arange(900*k)+.5)/k)[:,None],900*k,1); T=np.minimum(T,u-1); B=np.maximum(B,l+1)
+    s=np.where((y>T)&(y<=m),T+(y-T)*(u-T)/np.maximum(m-T,.1),np.where((y>m)&(y<B),B-(B-y)*(B-l)/np.maximum(B-m,.1),y)); s=np.where(x<90,s,y); X=np.repeat((np.arange(900*k)[None]).astype(np.float32),900*k,0); return cv2.remap(im,X,(s*k-.5).astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+JAW=[(0,741),(35,736),(70,720),(100,700),(127,680),(151,660),(172,640),(188,620),(213,580),(231,540),(238,500)]
 PTS=[((0,452),(0,462)),((0,420),(0,424)),((52,480),(55,487)),((29,493),(29,498)),((0,508),(0,518)),((0,340),(0,340)),((18,400),(14,400)),((37,440),(33,446)),((0,632),(0,651)),((0,670),(0,692)),((50,670),(48,690)),((60,520),(60,530))]
 def along(c,n): c=np.asarray(c,float); s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c,axis=0),axis=1))]; t=np.asarray(n)*s[-1]; return np.stack([np.interp(t,s,c[:,k]) for k in(0,1)],1)
 def frac(c): s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c,axis=0),axis=1))]; return s/s[-1]
@@ -42,8 +50,8 @@ def fit_face(b,Q,sk,M,E,A,soft,T0):
         for u in np.linspace(-.93,.93,15):
             c=int(round(mid+u*hw))
             if ms[:,c].any(): add([[c/k,fn(ms,c)/k]],[[CX+u*90,np.interp(abs(u)*90,*np.array(LIP[nm]).T)]])
-    for s,c in((-1,a0),(1,a1)): add([[c/k,np.where((up|dn)[:,c])[0].mean()/k]],[[CX+s*90,583.5]])
-    ub=np.mean([T[j][0,1]-S[j][0,1] for j in range(len(S)) if len(S[j])==1 and abs(S[j][0,0]-450)<20 and abs(T[j][0,1]-580)<2])
+    for s,c in((-1,a0),(1,a1)): add([[c/k,np.where((up|dn)[:,c])[0].mean()/k]],[[CX+s*90,LIP['UT'][-1][1]]])
+    ub=np.mean([T[j][0,1]-S[j][0,1] for j in range(len(S)) if len(S[j])==1 and abs(S[j][0,0]-450)<20 and abs(T[j][0,1]-LIP['UB'][0][1])<2.5])
     # jaw: where the picture falls away behind it, by angle round the mouth
     J=np.array(JAW,float); an=np.arctan2(J[:,1]-560,J[:,0]); rj=np.hypot(J[:,0],J[:,1]-560); o=np.argsort(an); ear=M['ears'][F[t]].any(-1); J0=[]
     for th in np.radians(np.arange(0,91,9)):

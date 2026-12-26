@@ -2,7 +2,7 @@
 import bpy,sys,os,math,numpy as np
 from mathutils import Vector
 a=sys.argv[sys.argv.index('--')+1:]; out=a[0]; tx,ty,tz,az,el,dist,lens=map(float,a[1:8]); w,h,n=map(int,a[8:11]); sc=bpy.context.scene; r=sc.render
-r.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=n; sc.cycles.use_denoising=True; sc.cycles.transparent_max_bounces=32; r.threads_mode='FIXED'; r.threads=max(1,(os.cpu_count() or 4)-2); r.resolution_x=w; r.resolution_y=h; r.resolution_percentage=100; r.filepath=out; r.image_settings.file_format='PNG'
+r.engine='CYCLES'; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); __import__('device').use(sc); sc.cycles.samples=n; sc.cycles.use_denoising=True; sc.cycles.transparent_max_bounces=32; r.threads_mode='FIXED'; r.threads=max(1,(os.cpu_count() or 4)-2); r.resolution_x=w; r.resolution_y=h; r.resolution_percentage=100; r.filepath=out; r.image_settings.file_format='PNG'
 if 'Studio' not in bpy.data.collections:
     c=bpy.data.collections.new('Studio'); sc.collection.children.link(c); W=bpy.data.worlds.new('Studio grey'); W.use_nodes=True; W.node_tree.nodes['Background'].inputs[0].default_value=(.80,.81,.84,1); W.node_tree.nodes['Background'].inputs[1].default_value=.55; sc.world=W
     def area(nm,loc,size,e,col=(1,1,1)):
